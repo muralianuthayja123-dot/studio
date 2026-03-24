@@ -7,8 +7,8 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const MedicalRecommendationsInputSchema = z.object({
-  riskAssessmentSummary: z.string().describe('Summary from the risk assessment flow.'),
-  vitalDetails: z.string().describe('Detailed string of current vitals.'),
+  riskAssessmentSummary: z.string().describe('A summary of the health risk assessment results.'),
+  vitalDetails: z.string().describe('Detailed clinical string of current vital readings including Temp, BP, and SpO2.'),
 });
 export type ActionableHealthRecommendationsInput = z.infer<
   typeof MedicalRecommendationsInputSchema
