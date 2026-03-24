@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState, useEffect } from 'react';
@@ -14,7 +13,8 @@ import {
   LayoutDashboard,
   Settings,
   History,
-  FileText
+  FileText,
+  Zap
 } from 'lucide-react';
 import { SensorCard } from '@/components/dashboard/SensorCard';
 import { Button } from '@/components/ui/button';
@@ -35,6 +35,7 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { cn } from '@/lib/utils';
 import { 
   personalizeRiskAssessment, 
   PersonalizedRiskAssessmentOutput 

@@ -14,8 +14,8 @@ const ActionableHealthRecommendationsInputSchema = z.object({
   riskAssessmentSummary: z
     .string()
     .describe(
-      'A summary of the health risk assessment, e.g., "High UV index detected, increased risk of sunburn.", "Temperature is high, risk of heatstroke for sensitive individuals."
-    '),
+      'A summary of the health risk assessment, e.g., "High UV index detected, increased risk of sunburn.", "Temperature is high, risk of heatstroke for sensitive individuals."'
+    ),
   skinType: z
     .string()
     .optional()
