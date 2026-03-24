@@ -15,6 +15,7 @@ const VitalSignsInputSchema = z.object({
   systolicBP: z.number().describe('Systolic blood pressure (mmHg).'),
   diastolicBP: z.number().describe('Diastolic blood pressure (mmHg).'),
   spo2: z.number().describe('Oxygen saturation percentage (SpO2).'),
+  heartRate: z.number().optional().describe('Heart rate in BPM.'),
   age: z.number().optional().describe('User age for contextual risk baseline.'),
 });
 export type PersonalizedRiskAssessmentInput = z.infer<
@@ -23,9 +24,10 @@ export type PersonalizedRiskAssessmentInput = z.infer<
 
 const VitalSignsOutputSchema = z.object({
   riskLevel: z.enum(['Stable', 'Guarded', 'Elevated', 'Critical']).describe('The assessed physiological risk level.'),
-  vitalSummary: z.string().describe('A brief summary of the vitals (e.g., "Mild hypertension and fever detected").'),
+  vitalSummary: z.string().describe('A brief clinical summary of the vitals.'),
   recommendations: z.array(z.string()).describe('Immediate clinical or lifestyle recommendations.'),
   alertMessage: z.string().describe('A proactive alert message for the user.'),
+  clinicalReasoning: z.string().describe('The AI reasoning behind the risk assessment.'),
 });
 export type PersonalizedRiskAssessmentOutput = z.infer<
   typeof VitalSignsOutputSchema
@@ -41,20 +43,23 @@ const prompt = ai.definePrompt({
   name: 'vitalSignsRiskPrompt',
   input: {schema: VitalSignsInputSchema},
   output: {schema: VitalSignsOutputSchema},
-  prompt: `You are an AI medical assessment assistant. Analyze the provided vital signs to determine the physiological risk level.
+  prompt: `You are an AI medical assessment assistant specialized in real-time vital monitoring. 
+Analyze the following physiological data to determine risk level and provide clinical insights.
 
 Standard Baselines:
 - Body Temp: 36.5°C - 37.2°C (Normal). >38°C (Fever).
 - BP: 120/80 mmHg (Normal). >140/90 (Hypertension). <90/60 (Hypotension).
 - SpO2: 95% - 100% (Normal). <92% (Hypoxia concern).
+- Heart Rate: 60 - 100 BPM (Resting Normal).
 
 Input Data:
-Temperature: {{{bodyTemperature}}}°C
-Blood Pressure: {{{systolicBP}}}/{{{diastolicBP}}} mmHg
-SpO2: {{{spo2}}}%
-{{#if age}}Age: {{{age}}}{{/if}}
+- Temperature: {{{bodyTemperature}}}°C
+- Blood Pressure: {{{systolicBP}}}/{{{diastolicBP}}} mmHg
+- SpO2: {{{spo2}}}%
+{{#if heartRate}}- Heart Rate: {{{heartRate}}} BPM{{/if}}
+{{#if age}}- Age: {{{age}}}{{/if}}
 
-Assess the risk level, summarize the status, and provide actionable recommendations.`,
+Assess the risk level, summarize the findings, and provide actionable next steps. Be precise and clinically focused.`,
 });
 
 const vitalSignsRiskFlow = ai.defineFlow(

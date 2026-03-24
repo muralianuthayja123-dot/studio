@@ -1,33 +1,32 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 220 15% 10%;
+    --background: 224 25% 4%;
     --foreground: 0 0% 98%;
-    --card: 220 15% 12%;
+    --card: 224 25% 6%;
     --card-foreground: 0 0% 98%;
-    --popover: 220 15% 10%;
+    --popover: 224 25% 4%;
     --popover-foreground: 0 0% 98%;
-    --primary: 220 60% 40%;
+    --primary: 210 100% 55%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 220 15% 18%;
+    --secondary: 224 25% 12%;
     --secondary-foreground: 0 0% 98%;
-    --muted: 220 15% 18%;
-    --muted-foreground: 220 10% 65%;
-    --accent: 190 80% 60%;
-    --accent-foreground: 220 15% 10%;
+    --muted: 224 25% 12%;
+    --muted-foreground: 224 10% 65%;
+    --accent: 180 100% 45%;
+    --accent-foreground: 224 25% 4%;
     --destructive: 0 84% 60%;
     --destructive-foreground: 0 0% 98%;
-    --border: 220 15% 20%;
-    --input: 220 15% 20%;
-    --ring: 220 60% 40%;
-    --radius: 0.75rem;
-    --chart-1: 220 60% 50%;
-    --chart-2: 190 80% 60%;
-    --chart-3: 160 60% 45%;
+    --border: 224 25% 12%;
+    --input: 224 25% 12%;
+    --ring: 210 100% 55%;
+    --radius: 1rem;
+    --chart-1: 210 100% 55%;
+    --chart-2: 180 100% 45%;
+    --chart-3: 160 100% 45%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
   }
@@ -43,9 +42,18 @@
 }
 
 .glass-panel {
-  @apply bg-card/50 backdrop-blur-md border border-white/10 shadow-xl;
+  @apply bg-card/40 backdrop-blur-xl border border-white/5 shadow-2xl;
 }
 
 .accent-gradient {
   background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(0.98); }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 3s infinite ease-in-out;
 }
