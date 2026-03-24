@@ -1,0 +1,23 @@
+
+{
+  "placeholderImages": [
+    {
+      "id": "hero-iot",
+      "description": "Smart IoT sensor device monitoring environment",
+      "imageUrl": "https://picsum.photos/seed/guardian1/1200/800",
+      "imageHint": "iot sensor"
+    },
+    {
+      "id": "health-monitoring",
+      "description": "Person checking health stats on a modern interface",
+      "imageUrl": "https://picsum.photos/seed/guardian2/800/600",
+      "imageHint": "health dashboard"
+    },
+    {
+      "id": "data-security",
+      "description": "Visual representation of secure blockchain data",
+      "imageUrl": "https://picsum.photos/seed/guardian3/800/600",
+      "imageHint": "security blockchain"
+    }
+  ]
+}
