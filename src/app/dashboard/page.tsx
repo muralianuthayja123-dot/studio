@@ -9,7 +9,6 @@ import {
   Wind, 
   AlertTriangle,
   RefreshCcw,
-  User,
   LayoutDashboard,
   Settings,
   History,
@@ -21,17 +20,16 @@ import { Button } from '@/components/ui/button';
 import { 
   ChartContainer, 
   ChartTooltip, 
-  ChartTooltipContent 
+  ChartTooltipContent,
+  type ChartConfig
 } from '@/components/ui/chart';
 import { 
-  LineChart, 
-  Line, 
   XAxis, 
   YAxis, 
   CartesianGrid, 
-  ResponsiveContainer,
   AreaChart,
-  Area
+  Area,
+  Line
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -49,10 +47,21 @@ import {
 const generateMockHistory = () => {
   return Array.from({ length: 24 }).map((_, i) => ({
     time: `${i}:00`,
-    uv: Math.max(0, Math.sin((i - 6) * Math.PI / 12) * 10).toFixed(1),
-    temp: (20 + Math.random() * 10).toFixed(1),
+    uv: parseFloat(Math.max(0, Math.sin((i - 6) * Math.PI / 12) * 10).toFixed(1)),
+    temp: parseFloat((20 + Math.random() * 10).toFixed(1)),
   }));
 };
+
+const chartConfig = {
+  uv: {
+    label: "UV Index",
+    color: "hsl(var(--accent))",
+  },
+  temp: {
+    label: "Temperature",
+    color: "hsl(var(--primary))",
+  },
+} satisfies ChartConfig;
 
 export default function Dashboard() {
   const [data, setData] = useState({
@@ -223,8 +232,8 @@ export default function Dashboard() {
                   <CardDescription>Predicted UV Intensity vs Temperature trends</CardDescription>
                 </CardHeader>
                 <CardContent className="h-[300px]">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={history}>
+                  <ChartContainer config={chartConfig} className="h-full w-full">
+                    <AreaChart data={history} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="colorUv" x1="0" y1="0" x2="0" y2="1">
                           <stop offset="5%" stopColor="hsl(var(--accent))" stopOpacity={0.3}/>
@@ -238,7 +247,7 @@ export default function Dashboard() {
                       <Area type="monotone" dataKey="uv" stroke="hsl(var(--accent))" fillOpacity={1} fill="url(#colorUv)" />
                       <Line type="monotone" dataKey="temp" stroke="hsl(var(--primary))" dot={false} strokeWidth={2} />
                     </AreaChart>
-                  </ResponsiveContainer>
+                  </ChartContainer>
                 </CardContent>
               </Card>
 

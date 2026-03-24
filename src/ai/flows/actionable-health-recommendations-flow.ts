@@ -11,19 +11,9 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ActionableHealthRecommendationsInputSchema = z.object({
-  riskAssessmentSummary: z
-    .string()
-    .describe(
-      'A summary of the health risk assessment, e.g., "High UV index detected, increased risk of sunburn.", "Temperature is high, risk of heatstroke for sensitive individuals."'
-    ),
-  skinType: z
-    .string()
-    .optional()
-    .describe('Optional: User specified skin type (e.g., "fair", "sensitive").'),
-  currentLocation: z
-    .string()
-    .optional()
-    .describe('Optional: User current location for geo-specific advice.'),
+  riskAssessmentSummary: z.string().describe('A summary of the health risk assessment, e.g., "High UV index detected, increased risk of sunburn.", "Temperature is high, risk of heatstroke for sensitive individuals."'),
+  skinType: z.string().optional().describe('Optional: User specified skin type (e.g., "fair", "sensitive").'),
+  currentLocation: z.string().optional().describe('Optional: User current location for geo-specific advice.'),
 });
 export type ActionableHealthRecommendationsInput = z.infer<
   typeof ActionableHealthRecommendationsInputSchema
