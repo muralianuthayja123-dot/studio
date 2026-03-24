@@ -30,6 +30,18 @@ To test and debug the Genkit AI flows (Risk Assessment, Recommendations, and Voi
 npm run genkit:dev
 ```
 
+### 3. Run the Python ML Training Script
+If you want to train the local TabNet model for heart patient classification:
+1. Install dependencies:
+   ```bash
+   pip install numpy torch pytorch-tabnet scikit-learn pandas joblib
+   ```
+2. Ensure `cleaned_patient_data_final.csv` is present in the root directory.
+3. Run the script:
+   ```bash
+   python3 "heart_model y.py"
+   ```
+
 ## Features
 - **Real-time Vitals**: Live updates for Temperature, SpO2, Blood Pressure, and Heart Rate.
 - **AI Risk Assessment**: Gemini-powered evaluation of physiological data.
