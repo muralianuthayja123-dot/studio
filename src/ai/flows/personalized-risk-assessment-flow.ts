@@ -1,3 +1,4 @@
+
 'use server';
 /**
  * @fileOverview A personalized health risk assessment AI agent based on vital signs.
@@ -24,6 +25,7 @@ export type PersonalizedRiskAssessmentInput = z.infer<
 
 const VitalSignsOutputSchema = z.object({
   riskLevel: z.enum(['Stable', 'Guarded', 'Elevated', 'Critical']).describe('The assessed physiological risk level.'),
+  heartStatus: z.enum(['Healthy', 'Monitoring Required', 'Critical Intervention']).describe('The predicted heart condition status.'),
   vitalSummary: z.string().describe('A brief clinical summary of the vitals.'),
   recommendations: z.array(z.string()).describe('Immediate clinical or lifestyle recommendations.'),
   alertMessage: z.string().describe('A proactive alert message for the user.'),
@@ -44,7 +46,7 @@ const prompt = ai.definePrompt({
   input: {schema: VitalSignsInputSchema},
   output: {schema: VitalSignsOutputSchema},
   prompt: `You are an AI medical assessment assistant specialized in real-time vital monitoring. 
-Analyze the following physiological data to determine risk level and provide clinical insights.
+Analyze the following physiological data to determine risk level, heart status, and provide clinical insights.
 
 Standard Baselines:
 - Body Temp: 36.5°C - 37.2°C (Normal). >38°C (Fever).
@@ -59,7 +61,7 @@ Input Data:
 {{#if heartRate}}- Heart Rate: {{{heartRate}}} BPM{{/if}}
 {{#if age}}- Age: {{{age}}}{{/if}}
 
-Assess the risk level, summarize the findings, and provide actionable next steps. Be precise and clinically focused.`,
+Assess the risk level and the heartStatus, summarize the findings, and provide actionable next steps. Be precise and clinically focused.`,
 });
 
 const vitalSignsRiskFlow = ai.defineFlow(

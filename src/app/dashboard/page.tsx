@@ -15,7 +15,8 @@ import {
   FileText,
   CheckCircle2,
   Volume2,
-  Loader2
+  Loader2,
+  AlertCircle
 } from 'lucide-react';
 import { SensorCard } from '@/components/dashboard/SensorCard';
 import { Button } from '@/components/ui/button';
@@ -260,26 +261,48 @@ export default function Dashboard() {
             <div className="space-y-6">
               <Card className="glass-panel border-accent/20">
                 <CardHeader>
-                  <CardTitle className="text-lg">AI Risk Diagnostics</CardTitle>
+                  <CardTitle className="text-lg">AI Clinical Diagnostics</CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
                   {!riskData ? (
                     <Button onClick={handleAssessment} className="w-full">Assess Vitals</Button>
                   ) : (
                     <>
-                      <div className="text-center py-4 bg-background/50 rounded-lg">
-                        <p className="text-xs uppercase text-muted-foreground mb-1">Risk Level</p>
-                        <p className={cn(
-                          "text-4xl font-bold",
-                          riskData.riskLevel === 'Stable' && "text-green-500",
-                          riskData.riskLevel === 'Guarded' && "text-yellow-500",
-                          riskData.riskLevel === 'Elevated' && "text-orange-500",
-                          riskData.riskLevel === 'Critical' && "text-red-500"
-                        )}>{riskData.riskLevel}</p>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center py-4 bg-background/50 rounded-lg border border-border">
+                          <p className="text-[10px] uppercase text-muted-foreground mb-1">Risk Level</p>
+                          <p className={cn(
+                            "text-xl font-bold",
+                            riskData.riskLevel === 'Stable' && "text-green-500",
+                            riskData.riskLevel === 'Guarded' && "text-yellow-500",
+                            riskData.riskLevel === 'Elevated' && "text-orange-500",
+                            riskData.riskLevel === 'Critical' && "text-red-500"
+                          )}>{riskData.riskLevel}</p>
+                        </div>
+                        <div className="text-center py-4 bg-background/50 rounded-lg border border-border">
+                          <p className="text-[10px] uppercase text-muted-foreground mb-1">Heart Status</p>
+                          <p className={cn(
+                            "text-xl font-bold",
+                            riskData.heartStatus === 'Healthy' && "text-green-500",
+                            riskData.heartStatus === 'Monitoring Required' && "text-yellow-500",
+                            riskData.heartStatus === 'Critical Intervention' && "text-red-500"
+                          )}>{riskData.heartStatus}</p>
+                        </div>
                       </div>
-                      <p className="text-sm text-muted-foreground italic">"{riskData.alertMessage}"</p>
-                      <Button variant="outline" className="w-full gap-2" onClick={handlePlayVoiceSummary}>
-                        <Volume2 className="w-4 h-4" /> Listen to Analysis
+                      
+                      <div className="p-4 bg-accent/10 border border-accent/20 rounded-lg flex gap-3">
+                        <AlertCircle className="w-5 h-5 text-accent shrink-0" />
+                        <p className="text-sm text-accent-foreground font-medium italic">"{riskData.alertMessage}"</p>
+                      </div>
+
+                      <div className="pt-2">
+                        <p className="text-xs text-muted-foreground mb-2">Clinical Reasoning:</p>
+                        <p className="text-sm leading-relaxed text-muted-foreground">{riskData.clinicalReasoning}</p>
+                      </div>
+
+                      <Button variant="outline" className="w-full gap-2 mt-4" onClick={handlePlayVoiceSummary} disabled={isPlayingAudio}>
+                        {isPlayingAudio ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
+                        Listen to Analysis
                       </Button>
                     </>
                   )}
