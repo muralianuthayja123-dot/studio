@@ -1,10 +1,9 @@
-
 import type {Metadata} from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Guardian Sense | Environmental Health Intelligence',
-  description: 'AI-driven IoT environmental health monitoring and risk assessment',
+  title: 'Vitals Guard | Medical Health Intelligence',
+  description: 'AI-driven real-time vital signs monitoring and risk assessment',
 };
 
 export default function RootLayout({

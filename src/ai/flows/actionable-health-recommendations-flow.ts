@@ -1,75 +1,50 @@
 'use server';
 /**
- * @fileOverview Provides actionable health recommendations based on a health risk assessment.
- *
- * - actionableHealthRecommendations - A function that generates health recommendations.
- * - ActionableHealthRecommendationsInput - The input type for the actionableHealthRecommendations function.
- * - ActionableHealthRecommendationsOutput - The return type for the actionableHealthRecommendations function.
+ * @fileOverview Provides actionable medical recommendations based on vital signs assessment.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
-const ActionableHealthRecommendationsInputSchema = z.object({
-  riskAssessmentSummary: z.string().describe('A summary of the health risk assessment, e.g., "High UV index detected, increased risk of sunburn.", "Temperature is high, risk of heatstroke for sensitive individuals."'),
-  skinType: z.string().optional().describe('Optional: User specified skin type (e.g., "fair", "sensitive").'),
-  currentLocation: z.string().optional().describe('Optional: User current location for geo-specific advice.'),
+const MedicalRecommendationsInputSchema = z.object({
+  riskAssessmentSummary: z.string().describe('Summary from the risk assessment flow.'),
+  vitalDetails: z.string().describe('Detailed string of current vitals.'),
 });
 export type ActionableHealthRecommendationsInput = z.infer<
-  typeof ActionableHealthRecommendationsInputSchema
+  typeof MedicalRecommendationsInputSchema
 >;
 
-const ActionableHealthRecommendationsOutputSchema = z.object({
-  recommendations: z
-    .array(z.string())
-    .describe(
-      'A list of clear, personalized, and actionable health recommendations to mitigate the risk.'
-    ),
-  overallAdvice: z
-    .string()
-    .optional()
-    .describe('An optional overall advice summary based on the recommendations.'),
+const MedicalRecommendationsOutputSchema = z.object({
+  recommendations: z.array(z.string()).describe('List of actionable health steps.'),
+  followUpAdvice: z.string().describe('Advice on when to contact a professional.'),
 });
 export type ActionableHealthRecommendationsOutput = z.infer<
-  typeof ActionableHealthRecommendationsOutputSchema
+  typeof MedicalRecommendationsOutputSchema
 >;
 
 export async function actionableHealthRecommendations(
   input: ActionableHealthRecommendationsInput
-): Promise<ActionableHealthRecommendationsOutput> {
-  return actionableHealthRecommendationsFlow(input);
+): Promise<MedicalRecommendationsOutputSchema> {
+  return medicalRecsFlow(input);
 }
 
 const prompt = ai.definePrompt({
-  name: 'actionableHealthRecommendationsPrompt',
-  input: {schema: ActionableHealthRecommendationsInputSchema},
-  output: {schema: ActionableHealthRecommendationsOutputSchema},
-  prompt: `You are an expert health advisor. Based on the provided health risk assessment and user profile, generate clear, personalized, and actionable recommendations to mitigate the described risk.
+  name: 'medicalRecommendationsPrompt',
+  input: {schema: MedicalRecommendationsInputSchema},
+  output: {schema: MedicalRecommendationsOutputSchema},
+  prompt: `You are a virtual health consultant. Based on the following vital signs and risk summary, provide specific, non-emergency actionable health recommendations.
 
-Risk Assessment Summary: {{{riskAssessmentSummary}}}
+Vitals: {{{vitalDetails}}}
+Risk Summary: {{{riskAssessmentSummary}}}
 
-{{#if skinType}}
-User Skin Type: {{{skinType}}}
-{{/if}}
-
-{{#if currentLocation}}
-User Current Location: {{{currentLocation}}}
-{{/if}}
-
-Provide specific steps the user can take. Ensure the recommendations are easy to understand and implement.
-
-Example Recommendations:
-- Seek shade immediately, especially between 10 AM and 4 PM.
-- Apply a broad-spectrum sunscreen with SPF 30 or higher, and reapply every two hours.
-- Wear protective clothing, a wide-brimmed hat, and UV-blocking sunglasses.
-- Stay hydrated by drinking plenty of water throughout the day.`,
+Provide steps such as hydration, rest, posture, or specific monitoring intervals. Always include advice on when these symptoms warrant professional medical consultation.`,
 });
 
-const actionableHealthRecommendationsFlow = ai.defineFlow(
+const medicalRecsFlow = ai.defineFlow(
   {
-    name: 'actionableHealthRecommendationsFlow',
-    inputSchema: ActionableHealthRecommendationsInputSchema,
-    outputSchema: ActionableHealthRecommendationsOutputSchema,
+    name: 'medicalRecsFlow',
+    inputSchema: MedicalRecommendationsInputSchema,
+    outputSchema: MedicalRecommendationsOutputSchema,
   },
   async input => {
     const {output} = await prompt(input);
