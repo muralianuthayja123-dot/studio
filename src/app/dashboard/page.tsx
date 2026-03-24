@@ -1,20 +1,18 @@
 "use client";
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { 
   Shield, 
   Heart, 
   Thermometer, 
   Wind, 
   Activity, 
-  AlertTriangle,
   RefreshCcw,
   LayoutDashboard,
   Settings,
   History,
   FileText,
   Zap,
-  Info,
   Clock
 } from 'lucide-react';
 import { SensorCard } from '@/components/dashboard/SensorCard';
@@ -32,7 +30,8 @@ import {
   AreaChart,
   Area,
   Line,
-  LineChart
+  LineChart,
+  ResponsiveContainer
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -53,12 +52,12 @@ import {
   ActionableHealthRecommendationsOutput 
 } from '@/ai/flows/actionable-health-recommendations-flow';
 
-// Mock data for vital history
 const generateMockHistory = () => {
   return Array.from({ length: 12 }).map((_, i) => ({
     time: `${i * 2}:00`,
     spo2: 95 + Math.random() * 4,
     temp: 36.4 + Math.random() * 0.8,
+    heartRate: 65 + Math.random() * 15,
   }));
 };
 
@@ -70,6 +69,10 @@ const chartConfig = {
   temp: {
     label: "Temp (°C)",
     color: "hsl(var(--primary))",
+  },
+  heartRate: {
+    label: "Heart Rate (BPM)",
+    color: "hsl(var(--destructive))",
   },
 } satisfies ChartConfig;
 
@@ -91,7 +94,6 @@ export default function Dashboard() {
   
   const [activeDialog, setActiveDialog] = useState<string | null>(null);
 
-  // Simulate real-time physiological stream
   useEffect(() => {
     const interval = setInterval(() => {
       setVitals(prev => ({
@@ -133,7 +135,6 @@ export default function Dashboard() {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      {/* Sidebar */}
       <aside className="w-64 border-r hidden lg:flex flex-col">
         <div className="p-6 flex items-center gap-2 border-b">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
@@ -166,26 +167,24 @@ export default function Dashboard() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium truncate">Patient John</p>
-              <p className="text-xs text-muted-foreground truncate">Age: {age} | Healthy</p>
+              <p className="text-xs text-muted-foreground truncate">Age: {age} | {location}</p>
             </div>
           </div>
         </div>
       </aside>
 
-      {/* Main Content */}
       <main className="flex-1 flex flex-col overflow-auto">
-        {/* Header */}
         <header className="h-16 border-b flex items-center justify-between px-8 sticky top-0 bg-background/80 backdrop-blur-md z-10">
           <div className="flex items-center gap-4">
             <h1 className="text-xl font-bold font-headline">Live Vital Signs</h1>
             <Badge variant="outline" className="text-green-500 border-green-500/50 bg-green-500/10">
               <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse mr-2" />
-              Biometric Link Active
+              Sensor Active
             </Badge>
           </div>
           <div className="flex items-center gap-4">
             <div className="text-sm text-muted-foreground flex items-center gap-2">
-              <Clock className="w-3 h-3" /> Real-time
+              <Clock className="w-3 h-3" /> Real-time Sync
             </div>
             <Button size="icon" variant="outline" onClick={() => handleAssessment()} disabled={isAssessing}>
               <RefreshCcw className={cn("w-4 h-4", isAssessing && "animate-spin")} />
@@ -194,7 +193,6 @@ export default function Dashboard() {
         </header>
 
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
-          {/* Top Grid: Real-time Biometrics */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <SensorCard 
               title="Body Temperature" 
@@ -210,7 +208,7 @@ export default function Dashboard() {
               unit="mmHg" 
               icon={Activity} 
               colorClass="text-primary"
-              description="Resting measurement"
+              description="Real-time systolic/diastolic"
             />
             <SensorCard 
               title="SpO2 Saturation" 
@@ -231,17 +229,16 @@ export default function Dashboard() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            {/* Left: Vital Trends */}
             <div className="lg:col-span-2 space-y-8">
               <Card className="glass-panel overflow-hidden">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <Activity className="w-5 h-5 text-primary" />
-                    Biometric Trends (12h)
+                    Biometric Stability Trends (24h)
                   </CardTitle>
-                  <CardDescription>Oxygen Saturation vs Body Temperature Stability</CardDescription>
+                  <CardDescription>Correlation between Heart Rate, Oxygen, and Core Temp</CardDescription>
                 </CardHeader>
-                <CardContent className="h-[300px]">
+                <CardContent className="h-[350px]">
                   <ChartContainer config={chartConfig} className="h-full w-full">
                     <AreaChart data={history} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <defs>
@@ -256,15 +253,15 @@ export default function Dashboard() {
                       <ChartTooltip content={<ChartTooltipContent />} />
                       <Area type="monotone" dataKey="spo2" stroke="hsl(var(--accent))" fillOpacity={1} fill="url(#colorSpo2)" />
                       <Line type="monotone" dataKey="temp" stroke="hsl(var(--primary))" dot={false} strokeWidth={2} />
+                      <Line type="monotone" dataKey="heartRate" stroke="hsl(var(--destructive))" dot={false} strokeWidth={2} strokeDasharray="5 5" />
                     </AreaChart>
                   </ChartContainer>
                 </CardContent>
               </Card>
 
-              {/* Recommendations Section */}
               {recommendations && (
                 <div className="space-y-4 animate-in fade-in slide-in-from-bottom-4 duration-500">
-                  <h3 className="text-lg font-bold">Personalized Health Protocol</h3>
+                  <h3 className="text-lg font-bold">Actionable Health Recommendations</h3>
                   <div className="grid sm:grid-cols-2 gap-4">
                     {recommendations.recommendations.map((rec, i) => (
                       <Card key={i} className="bg-primary/5 border-primary/20">
@@ -279,7 +276,7 @@ export default function Dashboard() {
                   </div>
                   <Card className="bg-accent/5 border-accent/20">
                     <CardContent className="p-4">
-                      <p className="text-sm font-medium text-accent">Clinical Advice:</p>
+                      <p className="text-sm font-medium text-accent">Clinical Guidance:</p>
                       <p className="text-sm text-muted-foreground">{recommendations.followUpAdvice}</p>
                     </CardContent>
                   </Card>
@@ -287,14 +284,13 @@ export default function Dashboard() {
               )}
             </div>
 
-            {/* Right: AI Health Assessment */}
             <div className="space-y-8">
               <Card className="glass-panel border-accent/20">
                 <CardHeader className="pb-2">
                   <div className="flex items-center justify-between mb-2">
-                    <CardTitle className="text-lg">Vital Risk Engine</CardTitle>
+                    <CardTitle className="text-lg">AI Risk Engine</CardTitle>
                     <Badge variant={riskData ? "default" : "secondary"}>
-                      {isAssessing ? "Synthesizing..." : (riskData?.riskLevel || "Monitoring")}
+                      {isAssessing ? "Evaluating..." : (riskData?.riskLevel || "Ready")}
                     </Badge>
                   </div>
                 </CardHeader>
@@ -304,13 +300,13 @@ export default function Dashboard() {
                       <div className="w-16 h-16 rounded-full bg-secondary flex items-center justify-center mx-auto mb-4">
                         <Activity className="w-8 h-8 text-muted-foreground" />
                       </div>
-                      <p className="text-sm text-muted-foreground mb-4">Trigger AI analysis for real-time risk classification.</p>
-                      <Button onClick={handleAssessment} className="w-full bg-primary">Analyze Health Data</Button>
+                      <p className="text-sm text-muted-foreground mb-4">Run analysis on latest vitals for a clinical baseline risk score.</p>
+                      <Button onClick={handleAssessment} className="w-full bg-primary">Analyze Vitals</Button>
                     </div>
                   ) : (
                     <>
                       <div className="flex flex-col items-center py-4 bg-background/40 rounded-2xl border">
-                        <span className="text-sm text-muted-foreground mb-1 uppercase tracking-widest font-bold">Patient Status</span>
+                        <span className="text-sm text-muted-foreground mb-1 uppercase tracking-widest font-bold text-[10px]">Patient Status</span>
                         <span className={cn(
                           "text-4xl font-black mb-2",
                           riskData?.riskLevel === 'Stable' && "text-green-500",
@@ -325,7 +321,7 @@ export default function Dashboard() {
                       <div className="space-y-3">
                         <h4 className="text-sm font-bold flex items-center gap-2">
                           <Shield className="w-4 h-4 text-accent" />
-                          Diagnostic Alert
+                          Diagnostic Assessment
                         </h4>
                         <p className="text-sm text-muted-foreground leading-relaxed italic">
                           "{riskData?.alertMessage}"
@@ -334,12 +330,12 @@ export default function Dashboard() {
 
                       <div className="pt-4 border-t space-y-3">
                         <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground">Vitals Summary</span>
+                          <span className="text-muted-foreground">Findings</span>
                           <span className="font-medium text-right">{riskData?.vitalSummary}</span>
                         </div>
                         <div className="flex justify-between text-xs">
-                          <span className="text-muted-foreground">Privacy Protocol</span>
-                          <Badge variant="outline" className="text-[10px] py-0 border-accent/30 text-accent">HIPAA SECURE</Badge>
+                          <span className="text-muted-foreground">Encryption Status</span>
+                          <Badge variant="outline" className="text-[10px] py-0 border-accent/30 text-accent">E2E PROTECTED</Badge>
                         </div>
                       </div>
                     </>
@@ -347,26 +343,25 @@ export default function Dashboard() {
                 </CardContent>
               </Card>
 
-              {/* System Architecture Meta */}
               <Card className="bg-secondary/20 border-white/5">
                 <CardHeader className="p-4">
                   <CardTitle className="text-sm flex items-center gap-2">
                     <Zap className="w-4 h-4 text-accent" />
-                    Bio-Agentic Processing
+                    Agentic Core Log
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-4 pt-0 text-[10px] space-y-2 text-muted-foreground font-mono">
                   <div className="flex items-center gap-2">
-                    <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-                    <span>SENSOR_BODY_TEMP_SYNC</span>
+                    <div className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+                    <span>SYSTOLIC_DIASYTOLIC_MAP_OK</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-                    <span>HEART_RATE_VARIABILITY_MAP</span>
+                    <span>SPO2_BLOOD_GAS_STABLE</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <div className="w-1.5 h-1.5 rounded-full bg-accent" />
-                    <span>GEMINI_VITAL_INFERENCE_V1</span>
+                    <span>THERMAL_INFERENCE_COMPLETE</span>
                   </div>
                 </CardContent>
               </Card>
@@ -375,15 +370,14 @@ export default function Dashboard() {
         </div>
       </main>
 
-      {/* Dialogs */}
       <Dialog open={activeDialog === 'logs'} onOpenChange={(open) => !open && setActiveDialog(null)}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <History className="w-5 h-5 text-accent" />
-              Patient Vital History
+              Patient Vital History Logs
             </DialogTitle>
-            <DialogDescription>Timestamped biometric logs from the last 24 hours.</DialogDescription>
+            <DialogDescription>Every biometric update is timestamped and stored securely.</DialogDescription>
           </DialogHeader>
           <div className="space-y-4 max-h-[60vh] overflow-auto pr-2">
             {[1, 2, 3, 4, 5].map((i) => (
@@ -391,10 +385,10 @@ export default function Dashboard() {
                 <Activity className="w-4 h-4 mt-1 text-primary" />
                 <div className="flex-1">
                   <div className="flex justify-between mb-1">
-                    <span className="text-xs font-bold font-mono">HEALTH_EVENT_VITAL_SYNC</span>
-                    <span className="text-[10px] text-muted-foreground">Today, 08:{i * 10} AM</span>
+                    <span className="text-xs font-bold font-mono">SENSOR_DATA_RECEIVED</span>
+                    <span className="text-[10px] text-muted-foreground">Today, 09:{i * 5} AM</span>
                   </div>
-                  <p className="text-xs text-muted-foreground">All vitals within stable parameters. Heart Rate average: 72 BPM. SpO2: 98%.</p>
+                  <p className="text-xs text-muted-foreground">BP: {118 + i}/{78 + i} | SPO2: 99% | Pulse: 72 BPM.</p>
                 </div>
               </div>
             ))}
@@ -407,27 +401,27 @@ export default function Dashboard() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <FileText className="w-5 h-5 text-accent" />
-              Physiological Assessment Reports
+              Physiological Reports
             </DialogTitle>
-            <DialogDescription>Bi-weekly medical summaries for clinical review.</DialogDescription>
+            <DialogDescription>Comprehensive summaries for clinical consultation.</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
             <Card className="border-accent/20">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold">Weekly Vital Trends Analysis</h4>
-                  <p className="text-xs text-muted-foreground">March 1 - March 7, 2024</p>
+                  <h4 className="text-sm font-bold">Monthly Cardiovascular Trend</h4>
+                  <p className="text-xs text-muted-foreground">February 2024 Summary</p>
                 </div>
-                <Button variant="outline" size="sm">Review PDF</Button>
+                <Button variant="outline" size="sm">Export Data</Button>
               </CardContent>
             </Card>
             <Card className="border-accent/20">
               <CardContent className="p-4 flex items-center justify-between">
                 <div>
-                  <h4 className="text-sm font-bold">Hypertension Risk Assessment</h4>
-                  <p className="text-xs text-muted-foreground">February 2024</p>
+                  <h4 className="text-sm font-bold">Biometric Baseline Review</h4>
+                  <p className="text-xs text-muted-foreground">January 2024 Summary</p>
                 </div>
-                <Button variant="outline" size="sm">Review PDF</Button>
+                <Button variant="outline" size="sm">Export Data</Button>
               </CardContent>
             </Card>
           </div>
@@ -439,13 +433,13 @@ export default function Dashboard() {
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               <Settings className="w-5 h-5 text-accent" />
-              Patient Profile Settings
+              Patient Configuration
             </DialogTitle>
-            <DialogDescription>Adjust medical baseline parameters and patient info.</DialogDescription>
+            <DialogDescription>Modify clinical parameters and patient identity.</DialogDescription>
           </DialogHeader>
           <div className="space-y-6 pt-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Patient Age</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Age Reference</label>
               <input 
                 type="number"
                 className="w-full bg-secondary/50 border rounded-md p-2 text-sm"
@@ -454,7 +448,7 @@ export default function Dashboard() {
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Monitoring Location</label>
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Location Tracking</label>
               <input 
                 className="w-full bg-secondary/50 border rounded-md p-2 text-sm"
                 value={location}
@@ -462,7 +456,7 @@ export default function Dashboard() {
               />
             </div>
             <div className="pt-4 border-t">
-              <Button className="w-full" onClick={() => setActiveDialog(null)}>Apply Profile Update</Button>
+              <Button className="w-full" onClick={() => setActiveDialog(null)}>Save Clinical Profile</Button>
             </div>
           </div>
         </DialogContent>
