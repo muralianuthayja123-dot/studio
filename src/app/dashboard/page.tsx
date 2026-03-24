@@ -13,7 +13,8 @@ import {
   Settings,
   History,
   FileText,
-  Zap
+  Zap,
+  Info
 } from 'lucide-react';
 import { SensorCard } from '@/components/dashboard/SensorCard';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,13 @@ import {
 } from 'recharts';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { 
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { cn } from '@/lib/utils';
 import { 
   personalizeRiskAssessment, 
@@ -77,6 +85,9 @@ export default function Dashboard() {
   const [recommendations, setRecommendations] = useState<ActionableHealthRecommendationsOutput | null>(null);
   const [skinType, setSkinType] = useState("Type II");
   const [location, setLocation] = useState("San Francisco, CA");
+  
+  // Dialog states for "new window" feel
+  const [activeDialog, setActiveDialog] = useState<string | null>(null);
 
   // Simulate real-time sensor stream
   useEffect(() => {
@@ -138,15 +149,15 @@ export default function Dashboard() {
             <LayoutDashboard className="w-4 h-4" />
             Dashboard
           </Button>
-          <Button variant="ghost" className="w-full justify-start gap-3">
+          <Button variant="ghost" className="w-full justify-start gap-3" onClick={() => setActiveDialog('logs')}>
             <History className="w-4 h-4" />
             Logs
           </Button>
-          <Button variant="ghost" className="w-full justify-start gap-3">
+          <Button variant="ghost" className="w-full justify-start gap-3" onClick={() => setActiveDialog('reports')}>
             <FileText className="w-4 h-4" />
             Reports
           </Button>
-          <Button variant="ghost" className="w-full justify-start gap-3">
+          <Button variant="ghost" className="w-full justify-start gap-3" onClick={() => setActiveDialog('settings')}>
             <Settings className="w-4 h-4" />
             Settings
           </Button>
@@ -359,6 +370,105 @@ export default function Dashboard() {
           </div>
         </div>
       </main>
+
+      {/* Dialogs for "New Window" display */}
+      <Dialog open={activeDialog === 'logs'} onOpenChange={(open) => !open && setActiveDialog(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <History className="w-5 h-5 text-accent" />
+              System Logs
+            </DialogTitle>
+            <DialogDescription>Recent environmental events and AI processing history.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4 max-h-[60vh] overflow-auto pr-2">
+            {[1, 2, 3, 4, 5].map((i) => (
+              <div key={i} className="p-3 rounded-lg border bg-secondary/20 flex items-start gap-3">
+                <Info className="w-4 h-4 mt-1 text-primary" />
+                <div className="flex-1">
+                  <div className="flex justify-between mb-1">
+                    <span className="text-xs font-bold font-mono">EVENT_UV_SPIKE_00{i}</span>
+                    <span className="text-[10px] text-muted-foreground">Today, 14:{i * 10}</span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">UV Index reached {7 + i}.0. Triggered risk re-assessment flow with Gemini 1.5 Flash.</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={activeDialog === 'reports'} onOpenChange={(open) => !open && setActiveDialog(null)}>
+        <DialogContent className="max-w-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <FileText className="w-5 h-5 text-accent" />
+              Environmental Health Reports
+            </DialogTitle>
+            <DialogDescription>Generated weekly and monthly health risk summaries.</DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <Card className="border-accent/20">
+              <CardContent className="p-4 flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-bold">Weekly UV Exposure Summary</h4>
+                  <p className="text-xs text-muted-foreground">March 1 - March 7, 2024</p>
+                </div>
+                <Button variant="outline" size="sm">Download PDF</Button>
+              </CardContent>
+            </Card>
+            <Card className="border-accent/20">
+              <CardContent className="p-4 flex items-center justify-between">
+                <div>
+                  <h4 className="text-sm font-bold">Monthly Heat-Stress Analysis</h4>
+                  <p className="text-xs text-muted-foreground">February 2024</p>
+                </div>
+                <Button variant="outline" size="sm">Download PDF</Button>
+              </CardContent>
+            </Card>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={activeDialog === 'settings'} onOpenChange={(open) => !open && setActiveDialog(null)}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Settings className="w-5 h-5 text-accent" />
+              Account Settings
+            </DialogTitle>
+            <DialogDescription>Personalize your health profile and sensor preferences.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-6 pt-4">
+            <div className="space-y-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Skin Type</label>
+              <select 
+                className="w-full bg-secondary/50 border rounded-md p-2 text-sm"
+                value={skinType}
+                onChange={(e) => setSkinType(e.target.value)}
+              >
+                <option>Type I</option>
+                <option>Type II</option>
+                <option>Type III</option>
+                <option>Type IV</option>
+                <option>Type V</option>
+                <option>Type VI</option>
+              </select>
+            </div>
+            <div className="space-y-2">
+              <label className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Location</label>
+              <input 
+                className="w-full bg-secondary/50 border rounded-md p-2 text-sm"
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+              />
+            </div>
+            <div className="pt-4 border-t">
+              <Button className="w-full" onClick={() => setActiveDialog(null)}>Save Changes</Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
