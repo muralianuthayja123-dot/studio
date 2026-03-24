@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { 
   Shield, 
   Heart, 
@@ -12,10 +13,9 @@ import {
   Settings,
   History,
   FileText,
-  Zap,
-  Clock,
   CheckCircle2,
-  Info
+  Volume2,
+  Loader2
 } from 'lucide-react';
 import { SensorCard } from '@/components/dashboard/SensorCard';
 import { Button } from '@/components/ui/button';
@@ -34,12 +34,11 @@ import {
   Line,
   ResponsiveContainer
 } from 'recharts';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { 
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -52,6 +51,7 @@ import {
   actionableHealthRecommendations, 
   ActionableHealthRecommendationsOutput 
 } from '@/ai/flows/actionable-health-recommendations-flow';
+import { generateAudioSummary } from '@/ai/flows/audio-health-summary-flow';
 
 const generateMockHistory = () => {
   return Array.from({ length: 12 }).map((_, i) => ({
@@ -86,13 +86,14 @@ export default function Dashboard() {
     heartRate: 72
   });
   
-  const [history, setHistory] = useState(generateMockHistory());
+  const [history] = useState(generateMockHistory());
   const [isAssessing, setIsAssessing] = useState(false);
+  const [isPlayingAudio, setIsPlayingAudio] = useState(false);
   const [riskData, setRiskData] = useState<PersonalizedRiskAssessmentOutput | null>(null);
   const [recommendations, setRecommendations] = useState<ActionableHealthRecommendationsOutput | null>(null);
   const [age, setAge] = useState(28);
-  const [location, setLocation] = useState("Home Clinic");
   const [activeDialog, setActiveDialog] = useState<string | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -134,8 +135,27 @@ export default function Dashboard() {
     }
   };
 
+  const handlePlayVoiceSummary = async () => {
+    if (!riskData) return;
+    setIsPlayingAudio(true);
+    try {
+      const summaryText = `${riskData.vitalSummary}. Risk level is ${riskData.riskLevel}. ${riskData.alertMessage}`;
+      const { audioUri } = await generateAudioSummary({ summary: summaryText });
+      
+      if (audioRef.current) {
+        audioRef.current.src = audioUri;
+        audioRef.current.play();
+      }
+    } catch (error) {
+      console.error("Failed to generate audio summary", error);
+    } finally {
+      setIsPlayingAudio(false);
+    }
+  };
+
   return (
     <div className="flex min-h-screen bg-background text-foreground">
+      <audio ref={audioRef} className="hidden" />
       <aside className="w-64 border-r hidden lg:flex flex-col bg-card/30 backdrop-blur-sm">
         <div className="p-6 flex items-center gap-2 border-b">
           <div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center">
@@ -181,9 +201,16 @@ export default function Dashboard() {
               Real-time Linked
             </Badge>
           </div>
-          <Button size="icon" variant="outline" onClick={() => handleAssessment()} disabled={isAssessing}>
-            <RefreshCcw className={cn("w-4 h-4", isAssessing && "animate-spin")} />
-          </Button>
+          <div className="flex gap-2">
+            {riskData && (
+              <Button size="icon" variant="outline" onClick={handlePlayVoiceSummary} disabled={isPlayingAudio}>
+                {isPlayingAudio ? <Loader2 className="w-4 h-4 animate-spin" /> : <Volume2 className="w-4 h-4" />}
+              </Button>
+            )}
+            <Button size="icon" variant="outline" onClick={() => handleAssessment()} disabled={isAssessing}>
+              <RefreshCcw className={cn("w-4 h-4", isAssessing && "animate-spin")} />
+            </Button>
+          </div>
         </header>
 
         <div className="p-8 space-y-8 max-w-7xl mx-auto w-full">
@@ -245,10 +272,15 @@ export default function Dashboard() {
                         <p className={cn(
                           "text-4xl font-bold",
                           riskData.riskLevel === 'Stable' && "text-green-500",
+                          riskData.riskLevel === 'Guarded' && "text-yellow-500",
+                          riskData.riskLevel === 'Elevated' && "text-orange-500",
                           riskData.riskLevel === 'Critical' && "text-red-500"
                         )}>{riskData.riskLevel}</p>
                       </div>
                       <p className="text-sm text-muted-foreground italic">"{riskData.alertMessage}"</p>
+                      <Button variant="outline" className="w-full gap-2" onClick={handlePlayVoiceSummary}>
+                        <Volume2 className="w-4 h-4" /> Listen to Analysis
+                      </Button>
                     </>
                   )}
                 </CardContent>
@@ -290,7 +322,7 @@ export default function Dashboard() {
           <div className="space-y-4">
             <div className="space-y-1">
               <label className="text-xs font-bold">Patient Age: {age}</label>
-              <input type="range" className="w-full" value={age} onChange={(e) => setAge(parseInt(e.target.value))} />
+              <input type="range" className="w-full" value={age} min={1} max={100} onChange={(e) => setAge(parseInt(e.target.value))} />
             </div>
             <Button className="w-full" onClick={() => setActiveDialog(null)}>Save Changes</Button>
           </div>
