@@ -3,9 +3,17 @@
 
 Guardian Sense is a Next.js-based healthcare platform for real-time vital sign monitoring and AI-driven risk assessment.
 
-## ML Models Used
-- **Gemini 2.5 Flash**: Primary model used for high-speed physiological risk assessment, clinical reasoning, and actionable medical recommendations.
-- **Gemini 2.5 Flash TTS**: Used to convert complex clinical assessments into clear, empathetic audio summaries for patients.
+## AI Models & Software Architecture
+
+The platform leverages Google's state-of-the-art Generative AI models via **Genkit** to provide clinical-grade insights:
+
+### 1. Gemini 2.5 Flash (The Reasoning Engine)
+*   **Purpose**: Acts as the primary "brain" of the system.
+*   **Explanation**: It processes raw sensor data (Body Temperature, Blood Pressure, and SpO2) and compares it against medical baselines. It determines if a patient is at risk and generates structured clinical reasoning for healthcare providers.
+
+### 2. Gemini 2.5 Flash TTS (The Reassuring Voice)
+*   **Purpose**: Provides an accessible "voice" for health reports.
+*   **Explanation**: It takes the complex clinical analysis produced by the reasoning engine and converts it into a calm, human-like audio summary. This ensures that patients, regardless of technical or medical literacy, can understand their health status.
 
 ## How to Run the Code
 
@@ -23,7 +31,7 @@ npm run genkit:dev
 ```
 
 ## Features
-- **Real-time Vitals**: Live updates for Temperature, SpO2, and Blood Pressure.
+- **Real-time Vitals**: Live updates for Temperature, SpO2, Blood Pressure, and Heart Rate.
 - **AI Risk Assessment**: Gemini-powered evaluation of physiological data.
 - **AI Voice Summaries**: Listen to your health report with natural language speech synthesis.
 - **Historical Trends**: Visualization of biometric stability over time using ShadCN Charts.

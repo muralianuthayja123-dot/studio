@@ -1,7 +1,8 @@
+
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Shield, Activity, Heart, Zap, Cpu, Lock, Globe, Server, Thermometer } from 'lucide-react';
+import { Shield, Activity, Heart, Zap, Cpu, Lock, Globe, Server, Thermometer, Mic, Brain } from 'lucide-react';
 import Image from 'next/image';
 
 export default function Home() {
@@ -41,16 +42,16 @@ export default function Home() {
                 <span>INTELLIGENT PATIENT MONITORING</span>
               </div>
               <h1 className="text-5xl lg:text-7xl font-bold font-headline leading-tight mb-6">
-                Next-Gen <span className="text-accent">Biometric Monitoring</span> for Proactive Health
+                Next-Gen <span className="text-accent">AI Models</span> for Proactive Health
               </h1>
               <p className="text-xl text-muted-foreground mb-10 max-w-2xl leading-relaxed">
-                Vitals Guard integrates real-time medical sensors with agentic AI to provide sub-second diagnostic insights. Monitor Temperature, Blood Pressure, and SpO2 with clinical-grade precision.
+                Vitals Guard integrates real-time sensors with <strong>Gemini 2.5 Flash</strong> to provide clinical insights. Monitor Temperature, Blood Pressure, and SpO2 with AI-driven precision.
               </p>
               <div className="flex flex-wrap gap-4">
                 <Link href="/dashboard">
                   <Button size="lg" className="h-14 px-8 text-lg bg-primary">Open Patient Dashboard</Button>
                 </Link>
-                <Button size="lg" variant="outline" className="h-14 px-8 text-lg">Clinical Overview</Button>
+                <Button size="lg" variant="outline" className="h-14 px-8 text-lg">View Technical Specs</Button>
               </div>
             </div>
           </div>
@@ -60,8 +61,42 @@ export default function Home() {
           </div>
         </section>
 
+        {/* AI Model Explanation Section */}
+        <section className="py-24 bg-card/50">
+          <div className="container mx-auto px-4">
+            <div className="text-center max-w-3xl mx-auto mb-16">
+              <h2 className="text-4xl font-bold font-headline mb-4">Powered by Gemini 2.5</h2>
+              <p className="text-muted-foreground">Our platform uses two specialized software models to ensure your health is monitored and communicated effectively.</p>
+            </div>
+            <div className="grid md:grid-cols-2 gap-8">
+              <Card className="glass-panel border-primary/20">
+                <CardContent className="pt-8">
+                  <div className="w-14 h-14 rounded-2xl bg-primary/20 flex items-center justify-center mb-6">
+                    <Brain className="w-8 h-8 text-primary" />
+                  </div>
+                  <h3 className="text-2xl font-bold mb-4">Gemini 2.5 Flash Reasoning</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    This is the <strong>"Brain"</strong> of the app. It analyzes your live sensor data (Temperature, BP, SpO2) and instantly flags any clinical abnormalities based on global medical baselines. It performs the complex diagnosis logic in milliseconds.
+                  </p>
+                </CardContent>
+              </Card>
+              <Card className="glass-panel border-accent/20">
+                <CardContent className="pt-8">
+                  <div className="w-14 h-14 rounded-2xl bg-accent/20 flex items-center justify-center mb-6">
+                    <Mic className="w-8 h-8 text-accent" />
+                  </div>
+                  <h3 className="text-2xl font-bold mb-4">Gemini 2.5 Voice Synthesis</h3>
+                  <p className="text-muted-foreground leading-relaxed">
+                    This is the <strong>"Voice"</strong> of the app. It takes technical clinical reports and converts them into natural-sounding speech. This ensures that even in critical moments, you receive clear, audible health updates.
+                  </p>
+                </CardContent>
+              </Card>
+            </div>
+          </div>
+        </section>
+
         {/* Features Section */}
-        <section id="monitoring" className="py-24 bg-secondary/30">
+        <section id="monitoring" className="py-24">
           <div className="container mx-auto px-4">
             <div className="grid md:grid-cols-2 gap-16 items-center">
               <div>
@@ -98,7 +133,7 @@ export default function Home() {
         </section>
 
         {/* Tech Section */}
-        <section id="ai-doctor" className="py-24">
+        <section id="ai-doctor" className="py-24 bg-secondary/30">
           <div className="container mx-auto px-4">
             <div className="text-center max-w-2xl mx-auto mb-16">
               <h2 className="text-4xl font-bold font-headline mb-4">The Biometric Core</h2>
